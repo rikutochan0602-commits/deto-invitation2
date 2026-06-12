@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>💖</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:sans-serif;
+}
+
+body{
+    background:#ffd6e5;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    overflow:hidden;
+    padding:20px;
+}
+
+#title{
+    color:#d63384;
+    font-size:2rem;
+    margin-bottom:20px;
+}
+
+#mood{
+    width:320px;
+    max-width:80vw;
+    border-radius:20px;
+    margin-bottom:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.button-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:40px;
+    min-height:100px;
+}
+
+button{
+    border:none;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:
+        transform .25s ease,
+        left .45s ease,
+        top .45s ease;
+}
+
+button:hover{
+    transform:scale(1.08);
+}
+
+button:active{
+    transform:scale(1.05);
+}
+
+#yes{
+    background:#4CAF50;
+    width:170px;
+    height:70px;
+    border-radius:18px;
+    font-size:28px;
+    z-index:2;
+}
+
+#no{
+    background:#f44336;
+    width:130px;
+    height:55px;
+    border-radius:18px;
+    font-size:18px;
+    z-index:3;
+}
+
+.success{
+    position:fixed;
+    inset:0;
+    background:#ffd6e5;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+.success h1{
+    color:#d63384;
+    margin-bottom:20px;
+}
+
+.success-video{
+    width:320px;
+    max-width:80vw;
+    border-radius:20px;
+    margin:20px 0;
+}
+
+.success-text{
+    font-size:1.8rem;
+    font-weight:bold;
+}
+
+.line-btn{
+    margin-top:25px;
+    background:#06C755;
+    padding:16px 28px;
+    border-radius:999px;
+    font-size:18px;
+}
+
+.confetti{
+    position:absolute;
+    top:20px;
+    width:100%;
+    font-size:2rem;
+    animation:fall 3s linear infinite;
+}
+
+@keyframes fall{
+
+    from{
+        transform:translateY(-100px);
+    }
+
+    to{
+        transform:translateY(120vh);
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1 id="title">
+デート行かない？🥺
+</h1>
+
+<video
+id="mood"
+autoplay
+muted
+loop
+playsinline>
+
+<source
+src="happy.mp4"
+type="video/mp4">
+
+</video>
+
+<div class="button-row">
+
+<button id="yes">
+YES ❤️
+</button>
+
+<button id="no">
+NO 😭
+</button>
+
+</div>
+
+<script>
+
+const yesBtn =
+document.getElementById("yes");
+
+const noBtn =
+document.getElementById("no");
+
+const mood =
+document.getElementById("mood");
+
+const title =
+document.getElementById("title");
+
+let count = 0;
+
+const videos = [
+
+"happy.mp4",
+"sad1.mp4",
+"sad2.mp4",
+"cry1.mp4",
+"cry2.mp4",
+"despair.mp4"
+
+];
+
+const titles = [
+
+"本当に？🥺",
+"えっ...🥹",
+"考え直さない？😭",
+"まだ間に合うよ🥲",
+"最後のチャンス💔",
+"お願い😭"
+
+];
+
+const noTexts = [
+
+"NO 😭",
+"本当に？🥺",
+"無理？🥲",
+"考え直して😭",
+"まだダメ？💔",
+"最後だよ🥹"
+
+];
+
+function changeVideo(src){
+
+    mood.pause();
+
+    mood.innerHTML =
+    `<source src="${src}" type="video/mp4">`;
+
+    mood.load();
+
+    mood.play().catch(()=>{});
+
+}
+
+function moveNoButton(){
+
+    const yesRect =
+    yesBtn.getBoundingClientRect();
+
+    const safeArea = 300;
+
+    let x;
+    let y;
+
+    let valid = false;
+
+    while(!valid){
+
+        x =
+        Math.random() *
+        (window.innerWidth -
+        noBtn.offsetWidth - 20);
+
+        y =
+        Math.random() *
+        (window.innerHeight -
+        noBtn.offsetHeight - 20);
+
+        const noCenterX =
+        x + noBtn.offsetWidth / 2;
+
+        const noCenterY =
+        y + noBtn.offsetHeight / 2;
+
+        const yesCenterX =
+        yesRect.left + yesRect.width / 2;
+
+        const yesCenterY =
+        yesRect.top + yesRect.height / 2;
+
+        const distance =
+        Math.hypot(
+            noCenterX - yesCenterX,
+            noCenterY - yesCenterY
+        );
+
+        if(distance > safeArea){
+            valid = true;
+        }
+
+    }
+
+    noBtn.style.position =
+    "fixed";
+
+    noBtn.style.left =
+    x + "px";
+
+    noBtn.style.top =
+    y + "px";
+
+}
+
+noBtn.addEventListener("click",()=>{
+
+    count++;
+
+    if(count < videos.length){
+
+        changeVideo(
+            videos[count]
+        );
+
+    }
+
+    if(count <= titles.length){
+
+        title.innerText =
+        titles[count - 1];
+
+    }
+
+    if(count < noTexts.length){
+
+        noBtn.innerText =
+        noTexts[count];
+
+    }
+
+    // YES巨大化
+    const scale =
+    1 + count * 0.25;
+
+    // 1〜5回目
+    if(count <= 5){
+
+        yesBtn.style.transform =
+        `scale(${scale})`;
+
+        noBtn.style.transform =
+        `translateX(${count * 35}px)`;
+
+    }
+
+    // 6〜9回目
+    if(count >= 6 && count < 10){
+
+        yesBtn.style.position =
+        "fixed";
+
+        yesBtn.style.left =
+        "50%";
+
+        yesBtn.style.bottom =
+        "50px";
+
+        yesBtn.style.top =
+        "auto";
+
+        yesBtn.style.transform =
+        `translateX(-50%) scale(${scale})`;
+
+        moveNoButton();
+
+    }
+
+    // 10回目
+    if(count >= 10){
+
+        noBtn.style.display =
+        "none";
+
+        title.innerText =
+        "もうYESしかないよ❤️";
+
+        yesBtn.style.position =
+        "fixed";
+
+        yesBtn.style.inset =
+        "0";
+
+        yesBtn.style.width =
+        "100vw";
+
+        yesBtn.style.height =
+        "100vh";
+
+        yesBtn.style.borderRadius =
+        "0";
+
+        yesBtn.style.fontSize =
+        "5rem";
+
+        yesBtn.style.transform =
+        "none";
+
+    }
+
+});
+
+yesBtn.addEventListener("click",()=>{
+
+document.body.innerHTML = `
+
+<div class="success">
+
+<div class="confetti">
+
+</div>
+
+<h1>
+やったね! 🎉
+</h1>
+
+<video
+class="success-video"
+autoplay
+muted
+loop
+playsinline>
+
+<source
+src="love.mp4"
+type="video/mp4">
+
+</video>
+
+<p class="success-text">
+そう言うと思ってたよ❤️
+</p>
+
+
+</div>
+
+`;
+
+});
+
+</script>
+
+</body>
+</html>
